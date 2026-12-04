@@ -6,7 +6,7 @@
 <p align="center">Your <a href="https://nomadmania.com">NomadMania</a> profile in your AI agent: series, regions, trips.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.6.0-blue?style=for-the-badge" alt="version">
+  <img src="https://img.shields.io/badge/version-0.8.0-blue?style=for-the-badge" alt="version">
   <img src="https://img.shields.io/badge/python-3.13%2B-blue?style=for-the-badge" alt="python 3.13+">
   <img src="https://img.shields.io/badge/protocol-MCP-6366f1?style=for-the-badge" alt="MCP">
   <img src="https://img.shields.io/badge/license-Apache--2.0-green?style=for-the-badge" alt="Apache-2.0">
@@ -50,12 +50,12 @@ As a plugin. It asks for the token and adds the agent rules from [`skills/nomadm
 Or the server alone:
 
 ```bash
-claude mcp add nomadmania --env NM_TOKEN=<token> -- uvx --from git+https://github.com/malyushkin/nomadmania-mcp@v0.6.0 nomadmania-mcp
+claude mcp add nomadmania --env NM_TOKEN=<token> -- uvx --from git+https://github.com/malyushkin/nomadmania-mcp@v0.8.0 nomadmania-mcp
 ```
 
 ### Cursor, VS Code
 
-Install links: [Cursor](https://cursor.com/en/install-mcp?name=nomadmania&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJnaXQraHR0cHM6Ly9naXRodWIuY29tL21hbHl1c2hraW4vbm9tYWRtYW5pYS1tY3BAdjAuNi4wIiwibm9tYWRtYW5pYS1tY3AiXSwiZW52Ijp7Ik5NX1RPS0VOIjoiIn19) (fill in `NM_TOKEN` in the install dialog), [VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=nomadmania&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22nm_token%22%2C%22description%22%3A%22NomadMania%20token%22%2C%22password%22%3Atrue%7D%5D&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22git%2Bhttps%3A%2F%2Fgithub.com%2Fmalyushkin%2Fnomadmania-mcp%40v0.6.0%22%2C%22nomadmania-mcp%22%5D%2C%22env%22%3A%7B%22NM_TOKEN%22%3A%22%24%7Binput%3Anm_token%7D%22%7D%7D) (asks for the token).
+Install links: [Cursor](https://cursor.com/en/install-mcp?name=nomadmania&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJnaXQraHR0cHM6Ly9naXRodWIuY29tL21hbHl1c2hraW4vbm9tYWRtYW5pYS1tY3BAdjAuOC4wIiwibm9tYWRtYW5pYS1tY3AiXSwiZW52Ijp7Ik5NX1RPS0VOIjoiIn19) (fill in `NM_TOKEN` in the install dialog), [VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=nomadmania&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22nm_token%22%2C%22description%22%3A%22NomadMania%20token%22%2C%22password%22%3Atrue%7D%5D&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22git%2Bhttps%3A%2F%2Fgithub.com%2Fmalyushkin%2Fnomadmania-mcp%40v0.8.0%22%2C%22nomadmania-mcp%22%5D%2C%22env%22%3A%7B%22NM_TOKEN%22%3A%22%24%7Binput%3Anm_token%7D%22%7D%7D) (asks for the token).
 
 ### Other MCP clients
 
@@ -64,7 +64,7 @@ Install links: [Cursor](https://cursor.com/en/install-mcp?name=nomadmania&config
   "mcpServers": {
     "nomadmania": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/malyushkin/nomadmania-mcp@v0.6.0", "nomadmania-mcp"],
+      "args": ["--from", "git+https://github.com/malyushkin/nomadmania-mcp@v0.8.0", "nomadmania-mcp"],
       "env": { "NM_TOKEN": "<token>" }
     }
   }

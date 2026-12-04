@@ -3,6 +3,20 @@
 All notable changes to `nomadmania-mcp` are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.8.0]
+
+### Changed
+
+- `save_trip` preview: `regions_added`/`regions_removed` are now `legs_regions_added`/`legs_regions_removed`. They were
+  always the diff of the trip's legs, not score gain: on create every leg is "added", visited or not (#3).
+
+### Added
+
+- `save_trip` preview: `new_for_you`, the regions of visit legs you have not visited yet (transit does not count), and
+  `warnings` for legs dated after today: NomadMania counts a leg's region only once the leg has started (seen
+  2026-11-15 and 2026-12-04).
+- Agent skill rule 8: report `new_for_you`, not the leg diff, and pass on the warnings.
+
 ## [0.7.0]
 
 ### Added
