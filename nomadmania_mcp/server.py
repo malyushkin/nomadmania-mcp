@@ -103,10 +103,10 @@ def save_trip(title: str, legs: list[dict], trip_id: int | None = None, confirm:
     Without `confirm` it only previews: `before` (the trip now, or null), `after`, `legs_regions_added`/
     `legs_regions_removed` (how this trip's legs change, nothing about your score: on create every leg is "added"),
     `new_for_you` (regions of visit legs you have not visited yet: what the score may gain; transit does not count),
-    `warnings` (legs dated after today: NomadMania did not mark a future trip's regions visited at save time, seen
-    2026-11-15), and `overlapping` - trips already covering these dates (on create, a likely duplicate). Show the
-    preview to the user and call again with `confirm=true` only after they approve that exact preview. NomadMania may
-    give the edited trip a new id: the result's `trip_id` is the one to use from now on. There is no delete."""
+    `warnings` (legs dated after today: NomadMania counts a region only once its leg has started), and `overlapping` -
+    trips already covering these dates (on create, a likely duplicate). Show the preview to the user and call again
+    with `confirm=true` only after they approve that exact preview. NomadMania may give the edited trip a new id: the
+    result's `trip_id` is the one to use from now on. There is no delete."""
     nm = get_client()
     try:
         after = trips.check_legs(legs, nm.regions())
@@ -123,8 +123,8 @@ def save_trip(title: str, legs: list[dict], trip_id: int | None = None, confirm:
         warnings = []
         if future:
             warnings.append(
-                f"future legs ({', '.join(future)}): NomadMania did not count a future-dated trip's regions as "
-                "visited at save time (seen 2026-11-15); whether it does once the dates pass is not known yet"
+                f"future legs ({', '.join(future)}): NomadMania counts a leg's region as visited only once the leg "
+                "has started (seen 2026-11-15 and 2026-12-04), so these are not counted yet"
             )
         return {
             "preview": True,

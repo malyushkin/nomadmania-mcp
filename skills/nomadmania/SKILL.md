@@ -11,3 +11,4 @@ Follow these rules whenever you call a `nomadmania` tool.
 5. For objects without a map pin, such as Borders country pairs, find the id with `series_items`, then tick without `lat`/`lon`.
 6. A `warning` from `series_near` or `unvisited_regions_near` means every map tile came back empty. Treat it as a network problem and retry; do not tell the user there is nothing nearby.
 7. `save_trip` sends the whole trip, not a patch: pass every leg you want to keep. The trip can come back under a new `trip_id`.
+8. When a `save_trip` preview says what the user gains, use `new_for_you`, never `legs_regions_added`: that is only how the trip's legs change. Pass on its `warnings`: a future leg's region counts only once the leg has started.
