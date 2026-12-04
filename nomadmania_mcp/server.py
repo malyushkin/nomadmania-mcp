@@ -1,6 +1,7 @@
 """MCP server over wanderfill's NomadMania client. Reads freely; the writes (a series tick, saving a trip) wait for
 `confirm=true` (see README)."""
 
+import datetime as dt
 from functools import wraps
 from importlib.metadata import version
 
@@ -99,10 +100,13 @@ def save_trip(title: str, legs: list[dict], trip_id: int | None = None, confirm:
     default) or 1 (transit). The same region may repeat for a route that came back to it. An edit replaces the whole
     trip, like the site's Save button.
 
-    Without `confirm` it only previews: `before` (the trip now, or null), `after`, `regions_added`/`regions_removed`,
-    and `overlapping` - trips already covering these dates (on create, a likely duplicate). Show the preview to the
-    user and call again with `confirm=true` only after they approve that exact preview. NomadMania may give the edited
-    trip a new id: the result's `trip_id` is the one to use from now on. There is no delete."""
+    Without `confirm` it only previews: `before` (the trip now, or null), `after`, `legs_regions_added`/
+    `legs_regions_removed` (how this trip's legs change, nothing about your score: on create every leg is "added"),
+    `new_for_you` (regions of visit legs you have not visited yet: what the score may gain; transit does not count),
+    `warnings` (legs dated after today: NomadMania counts a region only once its leg has started), and `overlapping` -
+    trips already covering these dates (on create, a likely duplicate). Show the preview to the user and call again
+    with `confirm=true` only after they approve that exact preview. NomadMania may give the edited trip a new id: the
+    result's `trip_id` is the one to use from now on. There is no delete."""
     nm = get_client()
     try:
         after = trips.check_legs(legs, nm.regions())
@@ -113,13 +117,26 @@ def save_trip(title: str, legs: list[dict], trip_id: int | None = None, confirm:
         old = {leg["region_id"]: leg["name"] for leg in before["legs"]} if before else {}
         new = {leg["region_id"]: leg["name"] for leg in after}
         others = trips.overlapping(nm, after[0]["date_from"], max(leg["date_to"] for leg in after))
+        visited = _visited(nm)
+        today = dt.date.today().isoformat()
+        future = list(dict.fromkeys(leg["name"] for leg in after if leg["date_from"] > today))
+        warnings = []
+        if future:
+            warnings.append(
+                f"future legs ({', '.join(future)}): NomadMania counts a leg's region as visited only once the leg "
+                "has started (seen 2026-11-15 and 2026-12-04), so these are not counted yet"
+            )
         return {
             "preview": True,
             "action": "update" if before else "create",
             "before": before,
             "after": {"title": title, "legs": after},
-            "regions_added": [n for r, n in new.items() if r not in old],
-            "regions_removed": [n for r, n in old.items() if r not in new],
+            "legs_regions_added": [n for r, n in new.items() if r not in old],
+            "legs_regions_removed": [n for r, n in old.items() if r not in new],
+            "new_for_you": list(
+                dict.fromkeys(leg["name"] for leg in after if leg["quality"] != 1 and leg["region_id"] not in visited)
+            ),
+            "warnings": warnings,
             "overlapping": [
                 {k: t[k] for k in ("trip_id", "title", "date_from", "date_to")}
                 for t in others

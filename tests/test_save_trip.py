@@ -58,6 +58,7 @@ def fake_nm(saved=None):
     state = {"written": False}
     nm = MagicMock()
     nm.regions.return_value = CATALOGUE
+    nm.visited_region_ids.return_value = set()
     original = json.loads((FIX / "trip_100001.json").read_text())
 
     def year(y):
@@ -99,8 +100,30 @@ def test_update_preview_shows_before_after_and_region_changes():
     assert out["before"]["title"] == "Balkans trip"
     assert {leg["region_id"]: leg["name"] for leg in out["after"]["legs"]}[9] == CATALOGUE[9]["name"]
     region_4 = next(leg["name"] for leg in out["before"]["legs"] if leg["region_id"] == 4)
-    assert out["regions_removed"] == [region_4] and out["regions_added"] == []
+    assert out["legs_regions_removed"] == [region_4] and out["legs_regions_added"] == []
     nm.t.webapi.assert_not_called()
+
+
+def test_preview_counts_as_new_only_unvisited_visit_legs():
+    # 15 Nov 2026: a create listed every leg under regions_added, and the agent promised four new regions, two of them
+    # visited in 2017. legs_regions_* is the leg diff; new_for_you is what the score may gain.
+    nm = fake_nm()
+    nm.visited_region_ids.return_value = {"9"}
+    out = save(nm, title="Trip to Dubrovnik", legs=NEW_LEGS)
+    names = {leg["region_id"]: leg["name"] for leg in out["after"]["legs"]}
+    assert "regions_added" not in out and "regions_removed" not in out
+    assert set(out["legs_regions_added"]) == {names[9], names[47], names[5]}
+    assert out["new_for_you"] == [names[5]]  # 9 is visited; 47 is transit, which NomadMania does not count
+    assert out["warnings"] == []
+    nm.visited_region_ids.assert_called_with(strict=True)
+
+
+def test_preview_warns_that_future_legs_do_not_count_at_save_time():
+    nm = fake_nm()
+    legs = [{"region_id": 5, "date_from": "2999-01-01", "date_to": "2999-01-05"}]
+    out = save(nm, title="Some day", legs=legs)
+    assert out["new_for_you"] == [CATALOGUE[5]["name"]]
+    assert len(out["warnings"]) == 1 and "future" in out["warnings"][0] and CATALOGUE[5]["name"] in out["warnings"][0]
 
 
 def test_update_writes_trip_id_and_verifies_by_dates():

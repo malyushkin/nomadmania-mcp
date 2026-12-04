@@ -1,6 +1,6 @@
 {
   "name": "nomadmania",
-  "version": "0.6.0",
+  "version": "0.8.0",
   "description": "Your NomadMania profile in Claude Code: series near a point, unvisited regions, trips, confirmed ticks. Unofficial.",
   "author": { "name": "Roman Maliushkin", "url": "https://github.com/malyushkin" },
   "homepage": "https://github.com/malyushkin/nomadmania-mcp",
@@ -18,7 +18,7 @@
   "mcpServers": {
     "nomadmania": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/malyushkin/nomadmania-mcp@v0.6.0", "nomadmania-mcp"],
+      "args": ["--from", "git+https://github.com/malyushkin/nomadmania-mcp@v0.8.0", "nomadmania-mcp"],
       "env": { "NM_TOKEN": "${user_config.nm_token}" }
     }
   }
