@@ -3,6 +3,14 @@
 All notable changes to `nomadmania-mcp` are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.9.0]
+
+### Added
+
+- `regions_at`: the NomadMania region under each of up to 200 points, with id, name, country and the visited flag. It
+  reads the regions layer at z10, the deepest zoom it serves, once per tile. Built for a phone track: which regions a
+  trip's stops and nights fell in.
+
 ## [0.8.0]
 
 ### Changed

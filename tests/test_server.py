@@ -1,3 +1,4 @@
+import pytest
 from unittest.mock import MagicMock, patch
 
 import nomadmania_mcp.server as server
@@ -103,3 +104,27 @@ def test_series_rules_empty_description():
     nm.series.return_value = {"title": "Culinary Delights", "description": None}
     with patch("nomadmania_mcp.server.get_client", return_value=nm):
         assert server.series_rules(67)["description"] == ""
+
+
+def test_regions_at_caps_points():
+    with pytest.raises(Exception, match="200"):
+        server.regions_at([{"lat": 0, "lon": 0}] * 201)
+
+
+def test_regions_at_passes_points_and_warns_when_blind():
+    nm = MagicMock()
+    nm.regions.return_value = {}
+    nm.visited_region_ids.return_value = ["7"]
+    seen = {}
+
+    def fake_at(reader, catalogue, visited, points):
+        seen.update(points=points, visited=visited)
+        return {"regions": [], "tiles_total": 1, "tiles_empty": 1}
+
+    with (
+        patch("nomadmania_mcp.server.get_client", return_value=nm),
+        patch("nomadmania_mcp.server.get_tiles"),
+        patch("nomadmania_mcp.server.regions.at", side_effect=fake_at),
+    ):
+        out = server.regions_at([{"lat": 41.9, "lon": 12.5}])
+    assert seen == {"points": [(41.9, 12.5)], "visited": {7}} and "warning" in out

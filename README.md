@@ -6,7 +6,7 @@
 <p align="center">Your <a href="https://nomadmania.com">NomadMania</a> profile in your AI agent: series, regions, trips.</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.8.0-blue?style=for-the-badge" alt="version">
+  <img src="https://img.shields.io/badge/version-0.9.0-blue?style=for-the-badge" alt="version">
   <img src="https://img.shields.io/badge/python-3.13%2B-blue?style=for-the-badge" alt="python 3.13+">
   <img src="https://img.shields.io/badge/protocol-MCP-6366f1?style=for-the-badge" alt="MCP">
   <img src="https://img.shields.io/badge/license-Apache--2.0-green?style=for-the-badge" alt="Apache-2.0">
@@ -50,12 +50,12 @@ As a plugin. It asks for the token and adds the agent rules from [`skills/nomadm
 Or the server alone:
 
 ```bash
-claude mcp add nomadmania --env NM_TOKEN=<token> -- uvx --from git+https://github.com/malyushkin/nomadmania-mcp@v0.8.0 nomadmania-mcp
+claude mcp add nomadmania --env NM_TOKEN=<token> -- uvx --from git+https://github.com/malyushkin/nomadmania-mcp@v0.9.0 nomadmania-mcp
 ```
 
 ### Cursor, VS Code
 
-Install links: [Cursor](https://cursor.com/en/install-mcp?name=nomadmania&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJnaXQraHR0cHM6Ly9naXRodWIuY29tL21hbHl1c2hraW4vbm9tYWRtYW5pYS1tY3BAdjAuOC4wIiwibm9tYWRtYW5pYS1tY3AiXSwiZW52Ijp7Ik5NX1RPS0VOIjoiIn19) (fill in `NM_TOKEN` in the install dialog), [VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=nomadmania&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22nm_token%22%2C%22description%22%3A%22NomadMania%20token%22%2C%22password%22%3Atrue%7D%5D&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22git%2Bhttps%3A%2F%2Fgithub.com%2Fmalyushkin%2Fnomadmania-mcp%40v0.8.0%22%2C%22nomadmania-mcp%22%5D%2C%22env%22%3A%7B%22NM_TOKEN%22%3A%22%24%7Binput%3Anm_token%7D%22%7D%7D) (asks for the token).
+Install links: [Cursor](https://cursor.com/en/install-mcp?name=nomadmania&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJnaXQraHR0cHM6Ly9naXRodWIuY29tL21hbHl1c2hraW4vbm9tYWRtYW5pYS1tY3BAdjAuOS4wIiwibm9tYWRtYW5pYS1tY3AiXSwiZW52Ijp7Ik5NX1RPS0VOIjoiIn19) (fill in `NM_TOKEN` in the install dialog), [VS Code](https://insiders.vscode.dev/redirect/mcp/install?name=nomadmania&inputs=%5B%7B%22type%22%3A%22promptString%22%2C%22id%22%3A%22nm_token%22%2C%22description%22%3A%22NomadMania%20token%22%2C%22password%22%3Atrue%7D%5D&config=%7B%22type%22%3A%22stdio%22%2C%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22git%2Bhttps%3A%2F%2Fgithub.com%2Fmalyushkin%2Fnomadmania-mcp%40v0.9.0%22%2C%22nomadmania-mcp%22%5D%2C%22env%22%3A%7B%22NM_TOKEN%22%3A%22%24%7Binput%3Anm_token%7D%22%7D%7D) (asks for the token).
 
 ### Other MCP clients
 
@@ -64,7 +64,7 @@ Install links: [Cursor](https://cursor.com/en/install-mcp?name=nomadmania&config
   "mcpServers": {
     "nomadmania": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/malyushkin/nomadmania-mcp@v0.8.0", "nomadmania-mcp"],
+      "args": ["--from", "git+https://github.com/malyushkin/nomadmania-mcp@v0.9.0", "nomadmania-mcp"],
       "env": { "NM_TOKEN": "<token>" }
     }
   }
@@ -85,6 +85,7 @@ Install links: [Cursor](https://cursor.com/en/install-mcp?name=nomadmania&config
 | `save_trip`              | Preview by default; edits (`trip_id`) or creates a trip with `confirm=true`, then finds it again to verify           |
 | `trips_for_year`         | Trips entered in NomadMania for a year, newest first, with dated legs (region per stretch of the route)              |
 | `unvisited_regions_near` | Regions not marked visited within `radius_km` (≤1500), nearest first, plus visited count                             |
+| `regions_at`             | The region under each point (≤200 points), with id, name, country and `visited`; for a trip's stops and nights      |
 | `tick_series_item`       | Preview by default; ticks with `confirm=true`, then re-reads to verify (`verified`, `also_ticked`, `scores_changed`) |
 
 The writes are `tick_series_item` and `save_trip`. One place has a different id in each series (Rome: `82` in World Capitals,
@@ -134,7 +135,7 @@ wanderfill is pinned to a commit in `pyproject.toml` (`[tool.uv.sources]`), beca
 API. To update:
 
 1. Set `rev` to the new commit, run `uv lock`.
-2. `uv run pytest`, then a live `series_near` and `unvisited_regions_near`.
+2. `uv run pytest`, then a live `series_near`, `unvisited_regions_near` and `regions_at`.
 3. Bump the version (`pyproject.toml`, badge, `CHANGELOG.md` with the new rev).
 4. After merge, tag the release (`git tag vX.Y.Z`) and move the `@vX.Y.Z` pin in the install commands, the
    Cursor/VS Code links and `.claude-plugin/plugin.json`.

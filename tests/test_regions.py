@@ -3,6 +3,8 @@ from pathlib import Path
 
 from shapely.geometry import box
 
+from wanderfill.geo.tiles import deg2tile
+
 from nomadmania_mcp import regions
 
 FIX = Path(__file__).parent / "fixtures"
@@ -83,3 +85,55 @@ def test_near_recovers_after_a_network_blip(reader):
     reader.raw = flaky
     regions.near(reader, catalogue, set(), *ROME, 50)
     assert regions.near(reader, catalogue, set(), *ROME, 50)["unvisited"][0]["id"] == 29
+
+
+TILE_ROME = deg2tile(*ROME, regions.REGION_AT_ZOOM)
+
+
+class CountingReader(ShapesReader):
+    calls = 0
+
+    def polygons(self, layer, z, x, y):
+        self.calls += 1
+        return super().polygons(layer, z, x, y)
+
+
+def test_at_names_region_and_visited_flag():
+    reader = ShapesReader({TILE_ROME: [({"id": 29}, box(12.0, 41.5, 13.0, 42.5))]})
+    out = regions.at(reader, cat(29), {29}, [ROME])
+    [r] = out["regions"]
+    assert r["region_id"] == 29 and r["visited"] is True and r["country"] == "Italy"
+    assert r["name"] == "Italy – Region 29" and (r["lat"], r["lon"]) == ROME
+    assert (out["tiles_total"], out["tiles_empty"]) == (1, 0)
+
+
+def test_at_unvisited_region():
+    reader = ShapesReader({TILE_ROME: [({"id": 29}, box(12.0, 41.5, 13.0, 42.5))]})
+    [r] = regions.at(reader, cat(29), set(), [ROME])["regions"]
+    assert r["visited"] is False
+
+
+def test_at_point_outside_every_region():
+    out = regions.at(ShapesReader({}), cat(), set(), [(0.0, -30.0)])
+    [r] = out["regions"]
+    assert r["region_id"] is None and r["name"] is None and r["visited"] is None
+    assert out["tiles_empty"] == 1
+
+
+def test_at_skips_hidden_and_unknown_regions():
+    c = cat(1) | {2: {"id": 2, "name": "X – hidden", "hidden": 1}}
+    shapes = [({"id": i}, box(12.0, 41.5, 13.0, 42.5)) for i in (3, 2, 1)]
+    [r] = regions.at(ShapesReader({TILE_ROME: shapes}), c, set(), [ROME])["regions"]
+    assert r["region_id"] == 1
+
+
+def test_at_reads_each_tile_once():
+    reader = CountingReader({TILE_ROME: [({"id": 29}, box(12.0, 41.5, 13.0, 42.5))]})
+    regions.at(reader, cat(29), set(), [ROME, ROME, ROME])
+    assert reader.calls == 1
+
+
+def test_at_fixture_rome_at_z6(reader):
+    catalogue = {int(k): v for k, v in json.loads((FIX / "catalogue_tile.json").read_text()).items()}
+    [r] = regions.at(reader, catalogue, set(), [ROME], z=6)["regions"]
+    assert r["region_id"] == 29
