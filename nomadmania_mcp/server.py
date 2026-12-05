@@ -159,6 +159,22 @@ def unvisited_regions_near(lat: float, lon: float, radius_km: float = 300) -> di
     return _warn_if_blind(out)
 
 
+REGIONS_AT_MAX_POINTS = 200
+
+
+@mcp.tool()
+@_plain_errors
+def regions_at(points: list[dict]) -> dict:
+    """The NomadMania region under each point (`[{"lat": ..., "lon": ...}]`, at most 200), with its id, name, country
+    and whether it is marked visited; `region_id` is null at sea or outside every region. For a trip's stops and
+    nights: which regions the track was in. Being in a region is evidence, not a tick."""
+    if len(points) > REGIONS_AT_MAX_POINTS:
+        raise ValueError(f"at most {REGIONS_AT_MAX_POINTS} points per call, got {len(points)}")
+    pts = [(float(p["lat"]), float(p["lon"])) for p in points]
+    nm = get_client()
+    return _warn_if_blind(regions.at(get_tiles(), nm.regions(), _visited(nm), pts))
+
+
 @mcp.tool()
 @_plain_errors
 def series_items(series_id: int, query: str | None = None) -> list[dict]:
