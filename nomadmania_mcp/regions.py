@@ -15,6 +15,10 @@ REGION_ZOOM = 6
 REGION_AT_ZOOM = 10
 
 
+def _country(name: str) -> str:
+    return COUNTRY_SEP.split(name, maxsplit=1)[0].strip()
+
+
 def near(reader, catalogue: dict[int, dict], visited: set[int], lat: float, lon: float, radius_km: float,
          z: int = REGION_ZOOM) -> dict:
     tiles = tiles_for_radius(lat, lon, radius_km, z)
@@ -42,7 +46,7 @@ def near(reader, catalogue: dict[int, dict], visited: set[int], lat: float, lon:
         {
             "id": rid,
             "name": catalogue[rid]["name"].strip(),
-            "country": COUNTRY_SEP.split(catalogue[rid]["name"], maxsplit=1)[0].strip(),
+            "country": _country(catalogue[rid]["name"]),
             "distance_km": round(d, 1),
         }
         for rid, d in sorted(in_range.items(), key=lambda kv: kv[1])
@@ -54,10 +58,6 @@ def near(reader, catalogue: dict[int, dict], visited: set[int], lat: float, lon:
         "tiles_total": len(tiles),
         "tiles_empty": empty,
     }
-
-
-def _country(name: str) -> str:
-    return COUNTRY_SEP.split(name, maxsplit=1)[0].strip()
 
 
 def at(reader, catalogue: dict[int, dict], visited: set[int], points: list[tuple[float, float]],
