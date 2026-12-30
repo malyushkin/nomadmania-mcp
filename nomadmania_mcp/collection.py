@@ -77,12 +77,13 @@ def _visits(trips: list[dict], today: str) -> list[tuple]:
     """Every real visit as (sort key, leg, trip), oldest first."""
     out = []
     for t in trips:
-        for i, leg in enumerate(t["legs"]):
+        for leg in t["legs"]:
             d = leg["date_from"]
             # Quality 1 is transit, which NomadMania itself does not count; 2 ("minimal visit") and up do.
             if leg["quality"] < MARKS_REGION_FROM or not d or d > today:
                 continue
-            out.append(((d, t["date_from"] or "", t["trip_id"], i), leg, t))
+            # Not the order of the legs: NomadMania shuffles the ones that start on the same day.
+            out.append(((d, t["date_from"] or "", t["trip_id"], leg["date_to"] or d, leg["region_id"]), leg, t))
     return sorted(out, key=lambda v: v[0])
 
 

@@ -3,6 +3,13 @@
 All notable changes to `nomadmania-mcp` are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.12.1]
+
+### Fixed
+
+- `nm-collection-export`: regions that start on the same day keep one order. NomadMania returns them shuffled, so the
+  output changed from run to run with nothing new in it.
+
 ## [0.12.0]
 
 ### Changed

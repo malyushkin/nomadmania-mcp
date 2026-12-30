@@ -1,3 +1,5 @@
+import itertools
+
 import pytest
 
 from nomadmania_mcp.collection import UnknownCountry, build, by_year, region_label, undated, visits
@@ -57,11 +59,13 @@ def test_numbering_and_country_count():
     assert [r["new_country"] for r in out] == [True, False, True]
 
 
-def test_same_day_tie_keeps_leg_order():
-    out = build([trip(1, "2020-01-01",
-                      leg(2, "Spain – Aragón", "2020-01-01"),
-                      leg(1, "Spain – Catalonia", "2020-01-01"))], TODAY)
-    assert [r["region"] for r in out] == ["Aragón", "Catalonia"]
+def test_same_day_order_does_not_depend_on_leg_order():
+    legs = [leg(1, "Spain – Catalonia", "2020-01-01") | {"date_to": "2020-01-03"},
+            leg(3, "Spain – Valencia", "2020-01-01") | {"date_to": "2020-01-01"},
+            leg(2, "Spain – Aragón", "2020-01-01") | {"date_to": "2020-01-01"}]
+    for order in itertools.permutations(legs):
+        out = build([trip(1, "2020-01-01", *order)], TODAY)
+        assert [r["region"] for r in out] == ["Aragón", "Valencia", "Catalonia"]
 
 
 def test_same_day_tie_across_trips():
