@@ -12,22 +12,54 @@ from .regions import COUNTRY_SEP
 
 FIRST_YEAR = 2011
 
-# NomadMania country name -> (ISO 3166-1 alpha-2 for the flag, part of the world). Parts follow the page's legend:
-# Russia is its own part. Crimea has no flag of its own on the page.
-COUNTRIES: dict[str, tuple[str | None, str]] = {
-    "Russia": ("ru", "ru"), "Ukraine (occupied)": (None, "ru"),
-    "Andorra": ("ad", "eu"), "Austria": ("at", "eu"), "Belarus": ("by", "eu"), "Belgium": ("be", "eu"),
-    "Bosnia and Herzegovina": ("ba", "eu"), "Croatia": ("hr", "eu"), "Cyprus": ("cy", "eu"),
-    "Czechia": ("cz", "eu"), "Denmark": ("dk", "eu"), "Estonia": ("ee", "eu"), "Finland": ("fi", "eu"),
-    "France": ("fr", "eu"), "Germany": ("de", "eu"), "Hungary": ("hu", "eu"), "Iceland": ("is", "eu"),
-    "Italy": ("it", "eu"), "Latvia": ("lv", "eu"), "Liechtenstein": ("li", "eu"), "Moldova": ("md", "eu"),
-    "Montenegro": ("me", "eu"), "Netherlands": ("nl", "eu"), "Norway": ("no", "eu"), "Poland": ("pl", "eu"),
-    "Portugal": ("pt", "eu"), "Romania": ("ro", "eu"), "Serbia": ("rs", "eu"), "Slovakia": ("sk", "eu"),
-    "Spain": ("es", "eu"), "Sweden": ("se", "eu"), "Switzerland": ("ch", "eu"), "United Kingdom": ("gb", "eu"),
-    "Armenia": ("am", "as"), "Georgia": ("ge", "as"), "Kyrgyzstan": ("kg", "as"), "Türkiye": ("tr", "as"),
-    "United Arab Emirates": ("ae", "as"),
-    "United States": ("us", "am"),
-    "Egypt": ("eg", "af"),
+# NomadMania country name -> ISO 3166-1 alpha-2 for the flag. None: a place with no code of its own.
+COUNTRIES: dict[str, str | None] = {
+    "Afghanistan": "af", "Albania": "al", "Algeria": "dz", "Andorra": "ad", "Angola": "ao", "Antarctica": "aq",
+    "Antigua and Barbuda": "ag", "Argentina": "ar", "Armenia": "am", "Australia": "au", "Austria": "at",
+    "Azerbaijan": "az", "Bahamas": "bs", "Bahrain": "bh", "Bangladesh": "bd", "Barbados": "bb", "Belarus": "by",
+    "Belgium": "be", "Belize": "bz", "Benin": "bj", "Bhutan": "bt", "Bolivia": "bo", "Bosnia and Herzegovina": "ba",
+    "Botswana": "bw", "Brazil": "br", "Brunei": "bn", "Bulgaria": "bg", "Burkina Faso": "bf", "Burundi": "bi",
+    "Cabo Verde": "cv", "Cambodia": "kh", "Cameroon": "cm", "Canada": "ca", "Central African Republic": "cf",
+    "Chad": "td", "Chile": "cl", "China": "cn", "Colombia": "co", "Comoros": "km", "Congo, Democratic Republic": "cd",
+    "Congo, Republic": "cg", "Cook Islands": "ck", "Costa Rica": "cr", "Croatia": "hr", "Cuba": "cu", "Cyprus": "cy",
+    "Czechia": "cz", "Côte d'Ivoire": "ci", "Denmark": "dk", "Djibouti": "dj", "Dominica": "dm",
+    "Dominican Republic": "do", "Ecuador": "ec", "Egypt": "eg", "El Salvador": "sv", "Equatorial Guinea": "gq",
+    "Eritrea": "er", "Estonia": "ee", "Eswatini": "sz", "Ethiopia": "et", "Fiji": "fj", "Finland": "fi",
+    "France": "fr", "French Guiana": "gf", "French Polynesia": "pf", "French Southern and Antarctic": "tf",
+    "Gabon": "ga", "Gambia": "gm", "Georgia": "ge", "Germany": "de", "Ghana": "gh", "Greece": "gr", "Greenland": "gl",
+    "Grenada": "gd", "Guatemala": "gt", "Guinea": "gn", "Guinea-Bissau": "gw", "Guyana": "gy", "Haiti": "ht",
+    "Honduras": "hn", "Hungary": "hu", "Iceland": "is", "India": "in", "Indonesia": "id", "Iran": "ir", "Iraq": "iq",
+    "Ireland": "ie", "Israel": "il", "Italy": "it", "Jamaica": "jm", "Japan": "jp", "Jordan": "jo",
+    "Kazakhstan": "kz", "Kenya": "ke", "Kiribati": "ki", "Korea, North": "kp", "Korea, South": "kr", "Kosovo": "xk",
+    "Kuwait": "kw", "Kyrgyzstan": "kg", "Laos": "la", "Latvia": "lv", "Lebanon": "lb", "Lesotho": "ls",
+    "Liberia": "lr", "Libya": "ly", "Liechtenstein": "li", "Lithuania": "lt", "Luxembourg": "lu", "Madagascar": "mg",
+    "Malawi": "mw", "Malaysia": "my", "Maldives": "mv", "Mali": "ml", "Malta": "mt", "Marshall Islands": "mh",
+    "Mauritania": "mr", "Mauritius": "mu", "Mexico": "mx", "Micronesia": "fm", "Moldova": "md", "Monaco": "mc",
+    "Mongolia": "mn", "Montenegro": "me", "Morocco": "ma", "Mozambique": "mz", "Myanmar (Burma)": "mm",
+    "Namibia": "na", "Naoero": "nr", "Nepal": "np", "Netherlands": "nl", "New Zealand": "nz", "Nicaragua": "ni",
+    "Niger": "ne", "Nigeria": "ng", "Niue": "nu", "North Macedonia": "mk", "Norway": "no", "Oman": "om",
+    "Pakistan": "pk", "Palau": "pw", "Palestine": "ps", "Panama": "pa", "Papua New Guinea": "pg", "Paraguay": "py",
+    "Peru": "pe", "Philippines": "ph", "Poland": "pl", "Portugal": "pt", "Qatar": "qa", "Romania": "ro",
+    "Russia": "ru", "Rwanda": "rw", "Saint Kitts and Nevis": "kn", "Saint Lucia": "lc",
+    "Saint Vincent and the Grenadines": "vc", "Samoa": "ws", "San Marino": "sm", "Saudi Arabia": "sa",
+    "Senegal": "sn", "Serbia": "rs", "Seychelles": "sc", "Sierra Leone": "sl", "Singapore": "sg", "Slovakia": "sk",
+    "Slovenia": "si", "Solomon Islands": "sb", "Somalia": "so", "South Africa": "za", "South Sudan": "ss",
+    "Spain": "es", "Sri Lanka": "lk", "Sudan": "sd", "Suriname": "sr", "Sweden": "se", "Switzerland": "ch",
+    "Syria": "sy", "São Tomé and Príncipe": "st", "Taiwan": "tw", "Tajikistan": "tj", "Tanzania": "tz",
+    "Thailand": "th", "Timor Leste": "tl", "Togo": "tg", "Tonga": "to", "Trinidad and Tobago": "tt", "Tunisia": "tn",
+    "Turkmenistan": "tm", "Tuvalu": "tv", "Türkiye": "tr", "Uganda": "ug", "Ukraine": "ua",
+    "United Arab Emirates": "ae", "United Kingdom": "gb", "United States": "us", "Uruguay": "uy", "Uzbekistan": "uz",
+    "Vanuatu": "vu", "Vatican": "va", "Venezuela": "ve", "Vietnam": "vn", "Western Sahara": "eh", "Yemen": "ye",
+    "Zambia": "zm", "Zimbabwe": "zw",
+    "Abkhazia": None, "Disputed (Israel/Syria)": None, "North Pole": None, "Somaliland": None, "South Ossetia": None,
+    "Transnistria": None, "Ukraine (occupied)": None,
+}
+# Region names with no "Country – Region" separator that are only a part of a country.
+PARTS = {
+    "Antarctic Peninsula and isles": "Antarctica", "Antarctica East": "Antarctica", "Antarctica West": "Antarctica",
+    "South Pole": "Antarctica", "South Shetland and South Orkney Is.": "Antarctica",
+    "Lesotho East": "Lesotho", "Lesotho West": "Lesotho",
+    "Somaliland Coastal West": "Somaliland", "Somaliland East": "Somaliland",
 }
 
 _PARENS = re.compile(r"\s*\([^)]*\)")
@@ -67,13 +99,13 @@ def build(trips: list[dict], today: str) -> list[dict]:
     for (d, *_), leg, t in _first_visits(trips, today).values():
         # A one-region country has no "Country – Region" separator, so its name carries the parentheses too.
         country = leg["country"] if COUNTRY_SEP.search(leg["name"]) else region_label(leg["name"])
+        country = PARTS.get(country, country)
         if country not in COUNTRIES:
             raise UnknownCountry(f"Unknown country: {country}; add it to collection.COUNTRIES")
-        iso, part = COUNTRIES[country]
         new = country not in seen
         seen.add(country)
         out.append({"n": len(out) + 1, "date": d, "region": region_label(leg["name"]), "country": country,
-                    "iso": iso, "part": part, "trip": t["title"], "new_country": new, "cn": len(seen)})
+                    "iso": COUNTRIES[country], "trip": t["title"], "new_country": new, "cn": len(seen)})
     return out
 
 
