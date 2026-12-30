@@ -77,15 +77,28 @@ def build(trips: list[dict], today: str) -> list[dict]:
     return out
 
 
-def by_year(trips: list[dict], today: str) -> dict[str, list[int]]:
-    """Year -> numbers (`n` in `build`) of the regions visited that year, repeat visits included."""
+def _trip_numbers(trips: list[dict], today: str) -> dict[str, dict[int, list[int]]]:
+    """Year -> region number (`n` in `build`) -> which trips to that region they were, e.g. [3, 4]."""
     number = {rid: n for n, rid in enumerate(_first_visits(trips, today), 1)}
-    years: dict[int, dict[int, None]] = {}
-    for _, leg, _ in _visits(trips, today):
+    nth: dict[int, dict] = {}
+    years: dict[int, dict[int, list[int]]] = {}
+    for _, leg, t in _visits(trips, today):
+        seen = nth.setdefault(leg["region_id"], {})
+        i = seen.setdefault(t["trip_id"], len(seen) + 1)
         last = min(leg["date_to"] or leg["date_from"], today)
         for y in range(int(leg["date_from"][:4]), int(last[:4]) + 1):
-            years.setdefault(y, {})[number[leg["region_id"]]] = None
-    return {str(y): list(years[y]) for y in sorted(years)}
+            years.setdefault(y, {}).setdefault(number[leg["region_id"]], []).append(i)
+    return {str(y): years[y] for y in sorted(years)}
+
+
+def by_year(trips: list[dict], today: str) -> dict[str, list[int]]:
+    """Year -> numbers (`n` in `build`) of the regions visited that year, repeat visits included."""
+    return {y: list(regions) for y, regions in _trip_numbers(trips, today).items()}
+
+
+def visits(trips: list[dict], today: str) -> dict[str, list[list[int]]]:
+    """Year -> [first, last] trip number for each region of `by_year`, in the same order."""
+    return {y: [[min(i), max(i)] for i in regions.values()] for y, regions in _trip_numbers(trips, today).items()}
 
 
 def undated(trips: list[dict], visited: set[int], today: str) -> set[int]:
@@ -107,5 +120,5 @@ def main() -> None:
     if missing:
         print(f"undated region ids: {sorted(missing)}", file=sys.stderr)
     print(json.dumps({"generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "regions": regions,
-                      "years": by_year(trips, today)}, ensure_ascii=False))
+                      "years": by_year(trips, today), "visits": visits(trips, today)}, ensure_ascii=False))
     sys.exit(0)

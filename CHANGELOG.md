@@ -3,6 +3,13 @@
 All notable changes to `nomadmania-mcp` are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.11.0]
+
+### Added
+
+- `nm-collection-export`: `visits`, which trips to the region the visits of each year were. Several legs of one trip are
+  one visit.
+
 ## [0.10.0]
 
 ### Added
