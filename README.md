@@ -103,7 +103,8 @@ trip delete.
 
 `nm-collection-export` is a separate command, not an MCP tool. It prints your regions as JSON, each with the date of
 its first visit (transit and future trips don't count), its number in the collection and the running country count.
-`years` lists the numbers of the regions you were in each year, repeat visits included.
+`years` lists the numbers of the regions you were in each year, repeat visits included. `visits` has the same order
+and says which trips to the region those were, `[first, last]`: `[3, 4]` is the third and the fourth.
 It only reads. Regions marked visited without a dated trip are listed on stderr.
 
 ```bash

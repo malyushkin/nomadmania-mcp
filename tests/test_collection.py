@@ -1,6 +1,6 @@
 import pytest
 
-from nomadmania_mcp.collection import UnknownCountry, build, by_year, region_label, undated
+from nomadmania_mcp.collection import UnknownCountry, build, by_year, region_label, undated, visits
 
 TODAY = "2026-11-18"
 
@@ -115,6 +115,23 @@ def test_by_year_skips_transit_and_future():
         trip(2, "2027-01-20", leg(7, "Germany – Bavaria", "2027-01-20")),
     ]
     assert by_year(trips, TODAY) == {"2026": [1]}
+
+
+def test_visits_number_the_trips_to_each_region():
+    vienna, dalmatia = "Austria – Vienna", "Croatia – Dalmatia"
+    trips = [
+        trip(1, "2019-08-14", leg(9, dalmatia, "2019-08-14")),
+        # Two legs of one trip are one visit
+        trip(2, "2024-05-18", leg(5, vienna, "2024-05-18"), leg(9, dalmatia, "2024-05-20"), leg(5, vienna, "2024-05-25")),
+        trip(3, "2024-09-01", leg(9, dalmatia, "2024-09-01")),
+    ]
+    assert by_year(trips, TODAY) == {"2019": [1], "2024": [2, 1]}
+    assert visits(trips, TODAY) == {"2019": [[1, 1]], "2024": [[1, 1], [2, 3]]}
+
+
+def test_visits_new_year_trip_is_the_same_visit_in_both_years():
+    over = leg(9, "Croatia – Dalmatia", "2023-12-30") | {"date_to": "2024-01-03"}
+    assert visits([trip(1, "2023-12-30", over)], TODAY) == {"2023": [[1, 1]], "2024": [[1, 1]]}
 
 
 # --- nm-collection-export
