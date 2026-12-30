@@ -3,6 +3,17 @@
 All notable changes to `nomadmania-mcp` are documented here. Format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.12.0]
+
+### Changed
+
+- `nm-collection-export` knows every country on NomadMania. It knew only the 40 its author had visited and stopped with
+  an error on any other. The parts of Lesotho, Antarctica and Somaliland count as one country each.
+
+### Removed
+
+- `nm-collection-export`: `part`, the part of the world. Nothing read it.
+
 ## [0.11.0]
 
 ### Added

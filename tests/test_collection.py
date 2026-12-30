@@ -76,17 +76,24 @@ def test_same_day_tie_across_trips():
 def test_entry_fields():
     out = build([trip(1, "2019-08-14", leg(9, "Croatia – Dalmatia (Split)", "2019-08-14"), title="Balkans")], TODAY)
     assert out == [{"n": 1, "date": "2019-08-14", "region": "Dalmatia", "country": "Croatia", "iso": "hr",
-                    "part": "eu", "trip": "Balkans", "new_country": True, "cn": 1}]
+                    "trip": "Balkans", "new_country": True, "cn": 1}]
 
 
 def test_crimea():
     out = build([trip(1, "2015-07-01", leg(8, "Ukraine (occupied) – Crimea", "2015-07-01"))], TODAY)
-    assert (out[0]["iso"], out[0]["part"]) == (None, "ru")
+    assert (out[0]["country"], out[0]["iso"]) == ("Ukraine (occupied)", None)
+
+
+def test_parts_of_a_country_count_as_one():
+    out = build([trip(1, "2020-01-01", leg(1, "Lesotho West (Maseru)", "2020-01-01"),
+                      leg(2, "Lesotho East (Qacha's Nek)", "2020-01-02"))], TODAY)
+    assert [(r["region"], r["country"], r["iso"], r["new_country"], r["cn"]) for r in out] == [
+        ("Lesotho West", "Lesotho", "ls", True, 1), ("Lesotho East", "Lesotho", "ls", False, 1)]
 
 
 def test_unknown_country_raises():
-    with pytest.raises(UnknownCountry, match="Japan"):
-        build([trip(1, "2020-01-01", leg(1, "Japan – Tokyo", "2020-01-01"))], TODAY)
+    with pytest.raises(UnknownCountry, match="Atlantis"):
+        build([trip(1, "2020-01-01", leg(1, "Atlantis – Poseidonis", "2020-01-01"))], TODAY)
 
 
 def test_undated():
