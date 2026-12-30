@@ -41,23 +41,30 @@ def region_label(name: str) -> str:
     return _PARENS.sub("", COUNTRY_SEP.split(name, maxsplit=1)[-1]).strip()
 
 
-def _first_visits(trips: list[dict], today: str) -> dict[int, tuple]:
-    first: dict[int, tuple] = {}
+def _visits(trips: list[dict], today: str) -> list[tuple]:
+    """Every real visit as (sort key, leg, trip), oldest first."""
+    out = []
     for t in trips:
         for i, leg in enumerate(t["legs"]):
             d = leg["date_from"]
             # Quality 1 is transit, which NomadMania itself does not count; 2 ("minimal visit") and up do.
             if leg["quality"] < MARKS_REGION_FROM or not d or d > today:
                 continue
-            key = (d, t["date_from"] or "", t["trip_id"], i)
-            if leg["region_id"] not in first or key < first[leg["region_id"]][0]:
-                first[leg["region_id"]] = (key, leg, t)
+            out.append(((d, t["date_from"] or "", t["trip_id"], i), leg, t))
+    return sorted(out, key=lambda v: v[0])
+
+
+def _first_visits(trips: list[dict], today: str) -> dict[int, tuple]:
+    """Region id -> its first visit, in the order the regions were collected."""
+    first: dict[int, tuple] = {}
+    for v in _visits(trips, today):
+        first.setdefault(v[1]["region_id"], v)
     return first
 
 
 def build(trips: list[dict], today: str) -> list[dict]:
     out, seen = [], set()
-    for (d, *_), leg, t in sorted(_first_visits(trips, today).values(), key=lambda v: v[0]):
+    for (d, *_), leg, t in _first_visits(trips, today).values():
         # A one-region country has no "Country – Region" separator, so its name carries the parentheses too.
         country = leg["country"] if COUNTRY_SEP.search(leg["name"]) else region_label(leg["name"])
         if country not in COUNTRIES:
@@ -68,6 +75,17 @@ def build(trips: list[dict], today: str) -> list[dict]:
         out.append({"n": len(out) + 1, "date": d, "region": region_label(leg["name"]), "country": country,
                     "iso": iso, "part": part, "trip": t["title"], "new_country": new, "cn": len(seen)})
     return out
+
+
+def by_year(trips: list[dict], today: str) -> dict[str, list[int]]:
+    """Year -> numbers (`n` in `build`) of the regions visited that year, repeat visits included."""
+    number = {rid: n for n, rid in enumerate(_first_visits(trips, today), 1)}
+    years: dict[int, dict[int, None]] = {}
+    for _, leg, _ in _visits(trips, today):
+        last = min(leg["date_to"] or leg["date_from"], today)
+        for y in range(int(leg["date_from"][:4]), int(last[:4]) + 1):
+            years.setdefault(y, {})[number[leg["region_id"]]] = None
+    return {str(y): list(years[y]) for y in sorted(years)}
 
 
 def undated(trips: list[dict], visited: set[int], today: str) -> set[int]:
@@ -88,5 +106,6 @@ def main() -> None:
         sys.exit(1)
     if missing:
         print(f"undated region ids: {sorted(missing)}", file=sys.stderr)
-    print(json.dumps({"generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "regions": regions}, ensure_ascii=False))
+    print(json.dumps({"generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "regions": regions,
+                      "years": by_year(trips, today)}, ensure_ascii=False))
     sys.exit(0)

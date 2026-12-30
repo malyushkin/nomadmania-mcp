@@ -1,6 +1,6 @@
 import pytest
 
-from nomadmania_mcp.collection import UnknownCountry, build, region_label, undated
+from nomadmania_mcp.collection import UnknownCountry, build, by_year, region_label, undated
 
 TODAY = "2026-11-18"
 
@@ -94,6 +94,29 @@ def test_undated():
     assert undated(trips, {9, 77}, TODAY) == {77}
 
 
+def test_by_year_keeps_repeat_visits():
+    trips = [
+        trip(1, "2019-08-14", leg(9, "Croatia – Dalmatia", "2019-08-14"), leg(5, "Austria – Vienna", "2019-08-20")),
+        trip(2, "2024-05-18", leg(5, "Austria – Vienna", "2024-05-18"), leg(9, "Croatia – Dalmatia", "2024-05-20"),
+             leg(5, "Austria – Vienna", "2024-05-25")),
+    ]
+    assert by_year(trips, TODAY) == {"2019": [1, 2], "2024": [2, 1]}
+
+
+def test_by_year_new_year_leg_counts_in_both():
+    over = leg(9, "Croatia – Dalmatia", "2023-12-30") | {"date_to": "2024-01-03"}
+    assert by_year([trip(1, "2023-12-30", over)], TODAY) == {"2023": [1], "2024": [1]}
+
+
+def test_by_year_skips_transit_and_future():
+    going_on = leg(9, "Croatia – Dalmatia", "2026-11-10") | {"date_to": "2027-01-05"}
+    trips = [
+        trip(1, "2026-11-10", going_on, leg(5, "Austria – Vienna", "2026-11-12", quality=1)),
+        trip(2, "2027-01-20", leg(7, "Germany – Bavaria", "2027-01-20")),
+    ]
+    assert by_year(trips, TODAY) == {"2026": [1]}
+
+
 # --- nm-collection-export
 
 import json  # noqa: E402
@@ -126,6 +149,7 @@ def test_main_prints_json(monkeypatch, capsys):
     assert data["generated_at"].endswith("Z")
     assert [r["n"] for r in data["regions"]] == [1, 2, 3, 4, 5, 6]
     assert data["regions"][0]["region"] == "New York - New York City and Long Island"
+    assert data["years"] == {"2024": [1, 2, 3, 4, 5, 6]}
 
 
 def test_main_reports_undated(monkeypatch, capsys):
